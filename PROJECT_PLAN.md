@@ -13,14 +13,14 @@ Build a Python CLI that renders self-contained HTML (with inline CSS/JS) to tran
 
 ```
 ┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   CLI       │────▶│  Progress   │────▶│  Renderer   │────▶│  Encoder    │
+│   CLI       │───▶│  Progress   │────▶│  Renderer   │───▶│  Encoder    │
 │  (cli.py)   │     │  Config     │     │ (renderer)  │     │ (encoder)   │
 └─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
        │                   │                   │                   │
        ▼                   ▼                   ▼                   ▼
-  Parse & validate   Frame timing &      Playwright          FFmpeg
-  user input         constant rate       captures PNG         encodes
-                                                          frames
+  Parse & validate   Frame timing &      Playwright             FFmpeg
+  user input         constant rate       captures PNG           encodes
+                                                                frames
 ```
 
 **Data Flow:**
