@@ -3,8 +3,8 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "html-to-mov"
-version = "0.1.0"
+name = "HTML2Video"
+version = "1.0.0"
 description = "Convert self-contained HTML (with CSS/JS) to transparent MOV/WebM video using Playwright + FFmpeg"
 readme = "README.md"
 license = {text = "MIT"}
@@ -40,11 +40,11 @@ dev = [
 ]
 
 [project.scripts]
-html-to-mov = "html_to_mov.cli:main"
+html2video = "html2video.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["html_to_mov*"]
+include = ["html2video*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
