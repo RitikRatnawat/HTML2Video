@@ -11,7 +11,7 @@ class Logger:
 
     @staticmethod
     def get_instance(
-        name: str = "docingest", level: int = logging.DEBUG, logging_file: str = "app.log"
+        name: str = "html2video", level: int = logging.DEBUG, logging_file: str = "html2video_app.log"
     ) -> logging.Logger:
         """Static Method to get logger instance
 
