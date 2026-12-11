@@ -1,8 +1,11 @@
-# Project Plan: HTML to MOV/WebM Converter
+# Project Plan: HTML2Video
 
 ## Overview
 
 Build a Python CLI that renders self-contained HTML (with inline CSS/JS) to transparent video using Playwright for browser automation and FFmpeg for video encoding. The tool captures each frame as a PNG from a headless Chromium instance, then encodes the frame sequence into MOV (ProRes 4444 with alpha) or WebM (VP9 with alpha).
+
+**Package name:** `html2video` (PyPI)
+**CLI command:** `html2video`
 
 ---
 
@@ -39,23 +42,23 @@ Build a Python CLI that renders self-contained HTML (with inline CSS/JS) to tran
 
 | Task | Why |
 |------|-----|
-| `pyproject.toml` with metadata, deps, entry point | Modern Python packaging standard; defines `html-to-mov` console script pointing to `html_to_mov.__main__:main` |
+| `pyproject.toml` with metadata, deps, entry point | Modern Python packaging standard; defines `html2video` console script pointing to `html2video.__main__:main` |
 | `requirements.txt` (prod + dev extras) | Separates runtime deps from dev tooling; enables `pip install -e .[dev]` |
-| Folder structure per README | Ensures layout matches documentation; `html_to_mov/`, `examples/`, `tests/` |
-| `html_to_mov/__init__.py` with `__version__` | Single source of truth for version; accessible via `import html_to_mov` |
+| Folder structure per README | Ensures layout matches documentation; `html2video/`, `examples/`, `tests/` |
+| `html2video/__init__.py` with `__version__` | Single source of truth for version; accessible via `import html2video` |
 | Verify `pip install -e .` works | Editable install lets you test CLI changes without reinstall |
-| Verify `python -m html_to_mov --help` shows usage | Confirms entry point wiring works end-to-end |
+| Verify `html2video --help` shows usage | Confirms entry point wiring works end-to-end |
 
 **Key Decisions:**
 - `pyproject.toml` only (no `setup.py`) — PEP 621 standard
-- `src` layout not used — flat `html_to_mov/` at root keeps imports simple
-- Entry point: `html-to-mov = "html_to_mov.__main__:main"` — underscores in module, hyphens in CLI name
+- `src` layout not used — flat `html2video/` at root keeps imports simple
+- Entry point: `html2video = "html2video.__main__:main"`
 
 ---
 
 ### Phase 1: CLI & Args (Day 1-2)
 
-**File:** `html_to_mov/cli.py`
+**File:** `html2video/cli.py`
 
 **Purpose:** Parse, validate, and structure all user input into a typed `Config` object.
 
@@ -96,7 +99,7 @@ Only one may be used. Implemented via `argparse.add_mutually_exclusive_group()`.
 
 ### Phase 2: Progress Config (Day 2)
 
-**File:** `html_to_mov/progress.py`
+**File:** `html2video/progress.py`
 
 **Purpose:** Derive all frame-level timing from high-level config. Separates timing logic from CLI and renderer.
 
@@ -138,7 +141,7 @@ return progress * duration
 
 ### Phase 3: HTML Renderer (Day 3-4)
 
-**File:** `html_to_mov/renderer.py`
+**File:** `html2video/renderer.py`
 
 **Purpose:** Drive headless Chromium via Playwright to load HTML and capture PNG frames.
 
@@ -207,7 +210,7 @@ for each frame_idx, timestamp in enumerate(frame_times):
 
 ### Phase 4: Video Encoder (Day 4-5)
 
-**File:** `html_to_mov/encoder.py`
+**File:** `html2video/encoder.py`
 
 **Purpose:** Run FFmpeg to encode PNG sequence into MOV or WebM with alpha channel.
 
@@ -286,7 +289,7 @@ ffmpeg -y \
 
 ### Phase 5: Main Pipeline (Day 5)
 
-**File:** `html_to_mov/__main__.py`
+**File:** `html2video/__main__.py`
 
 **Purpose:** Orchestrate the full conversion: CLI → Config → ProgressConfig → Renderer → Encoder.
 
@@ -300,7 +303,7 @@ async def run(config: Config) -> int:
     renderer = HTMLRenderer(progress_config)
     encoder = VideoEncoder(progress_config)
     
-    with tempfile.TemporaryDirectory(prefix="html2mov_") as tmpdir:
+    with tempfile.TemporaryDirectory(prefix="html2video_") as tmpdir:
         frame_dir = Path(tmpdir)
         
         try:
@@ -387,7 +390,7 @@ tests/
 **Documentation:**
 - Update `README.md` with actual CLI usage, all flags, examples
 - Add `CHANGELOG.md` (Keep a Changelog format)
-- Verify `python -m html_to_mov` works from any directory (editable install)
+- Verify `html2video` works from any directory (editable install)
 
 **CI (GitHub Actions):**
 ```yaml
@@ -405,7 +408,7 @@ jobs:
       - run: playwright install chromium
       - run: ruff check .
       - run: black --check .
-      - run: mypy html_to_mov
+      - run: mypy html2video
       - run: pytest -v
 ```
 
@@ -508,11 +511,11 @@ await proc.wait()
 
 | Milestone | Target | Criteria |
 |-----------|--------|----------|
-| M1: Scaffold | Day 1 | `pip install -e .` works; `html-to-mov --help` shows usage |
+| M1: Scaffold | Day 1 | `pip install -e .` works; `html2video --help` shows usage |
 | M2: CLI + Progress | Day 2 | All args parse; Config validates; ProgressConfig computes frames/timing |
 | M3: Renderer | Day 4 | Captures PNG frames from sample.html; transparency works |
 | M4: Encoder | Day 5 | Produces valid `.mov` and `.webm` playable in VLC/browser |
-| M5: Pipeline | Day 5 | End-to-end: `html-to-mov examples/basic.html -o out.mov` works |
+| M5: Pipeline | Day 5 | End-to-end: `html2video examples/basic.html -o out.mov` works |
 | M6: Tests | Day 6 | `pytest` passes; coverage >80%; all error paths tested |
 | M7: Release | Day 7 | Examples render; README accurate; CI green on Ubuntu + Windows |
 
@@ -521,11 +524,11 @@ await proc.wait()
 ## Definition of Done
 
 - [ ] All 7 phases complete
-- [ ] `python -m html_to_mov examples/basic.html -o out.mov` → playable transparent MOV
-- [ ] `python -m html_to_mov examples/basic.html -o out.webm` → playable transparent WebM
+- [ ] `html2video examples/basic.html -o out.mov` → playable transparent MOV
+- [ ] `html2video examples/basic.html -o out.webm` → playable transparent WebM
 - [ ] All tests pass (`pytest -v`)
 - [ ] Lint clean (`ruff check .`)
 - [ ] Format clean (`black --check .`)
-- [ ] Typecheck clean (`mypy html_to_mov`)
+- [ ] Typecheck clean (`mypy html2video`)
 - [ ] README matches actual CLI (all flags documented with examples)
 - [ ] GitHub Actions CI passes on Ubuntu + Windows
