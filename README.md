@@ -1,4 +1,4 @@
-# HTML to MOV/WebM Converter
+# HTML2Video
 
 CLI tool that renders an HTML file (with embedded CSS/JS) to transparent MOV or WebM video using Playwright + FFmpeg.
 
@@ -16,7 +16,7 @@ pip install -r requirements.txt
 playwright install --with-deps chromium
 
 # Run conversion
-python -m html_to_mov input.html -o output.mov
+html2video input.html -o output.mov
 ```
 
 ## Installation
@@ -63,8 +63,7 @@ playwright install chromium
 ## Folder Structure
 
 ```
-html-to-mov-converter/
-├── html_to_mov/
+├── html2video/
 │   ├── __init__.py
 │   ├── cli.py              # CLI entry point
 │   ├── renderer.py         # Playwright frame capture
@@ -90,25 +89,25 @@ html-to-mov-converter/
 
 ```bash
 # Basic conversion to MOV (transparent background)
-python -m html_to_mov input.html -o output.mov
+html2video input.html -o output.mov
 
 # Convert to WebM
-python -m html_to_mov input.html -o output.webm
+html2video input.html -o output.webm
 
 # Custom frame rate and duration
-python -m html_to_mov input.html -o output.mov --fps 30 --duration 5
+html2video input.html -o output.mov --fps 30 --duration 5
 
 # Custom viewport size
-python -m html_to_mov input.html -o output.mov --width 1920 --height 1080
+html2video input.html -o output.mov --width 1920 --height 1080
 
 # Transparent background (default)
-python -m html_to_mov input.html -o output.mov --transparent
+html2video input.html -o output.mov --transparent
 
 # Opaque background (white)
-python -m html_to_mov input.html -o output.mov --no-transparent --bg-color white
+html2video input.html -o output.mov --no-transparent --bg-color white
 
 # Verbose output
-python -m html_to_mov input.html -o output.mov -v
+html2video input.html -o output.mov -v
 ```
 
 ### CLI Options
@@ -161,12 +160,11 @@ Your HTML file must be self-contained (CSS/JS embedded or inlined):
 The `progress.py` module controls frame capture timing:
 
 ```python
-from html_to_mov.progress import ProgressConfig
+from html2video.progress import ProgressConfig
 
 config = ProgressConfig(
     fps=30,
     duration=5.0,
-    easing="ease-in-out",  # CSS easing for progress interpolation
     show_progress_bar=True
 )
 ```
@@ -176,7 +174,7 @@ config = ProgressConfig(
 ```bash
 # Clone and enter
 git clone <repo>
-cd html-to-mov-converter
+cd html2video
 
 # Create venv
 python -m venv .venv
@@ -193,7 +191,7 @@ ruff check .
 black --check .
 
 # Type check
-mypy html_to_mov
+mypy html2video
 ```
 
 ### Dev Dependencies (`requirements-dev.txt` or `[dev]` extra)
@@ -224,7 +222,7 @@ cli.py
 
 - `HTMLRenderer` — Playwright page control, frame capture
 - `VideoEncoder` — FFmpeg command building, process execution
-- `ProgressConfig` — Timing, easing, frame count calculation
+- `ProgressConfig` — Timing, frame count calculation
 
 ## Output Formats
 
