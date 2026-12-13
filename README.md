@@ -63,6 +63,7 @@ playwright install chromium
 ## Folder Structure
 
 ```
+html2video/
 ├── html2video/
 │   ├── __init__.py
 │   ├── cli.py              # CLI entry point
@@ -71,13 +72,15 @@ playwright install chromium
 │   ├── progress.py         # Progress bar / animation settings
 │   └── utils.py            # Helpers
 ├── tests/
+│   ├── test_cli.py
+│   ├── test_progress.py
 │   ├── test_renderer.py
 │   ├── test_encoder.py
+│   ├── test_pipeline.py
 │   └── fixtures/
 │       └── sample.html
 ├── examples/
 │   ├── basic.html
-│   ├── animated.css
 │   └── progress.html
 ├── requirements.txt
 ├── pyproject.toml
@@ -106,6 +109,10 @@ html2video input.html -o output.mov --transparent
 # Opaque background (white)
 html2video input.html -o output.mov --no-transparent --bg-color white
 
+# Show/hide progress bar
+html2video input.html -o output.mov --show-progress
+html2video input.html -o output.mov --no-progress
+
 # Verbose output
 html2video input.html -o output.mov -v
 ```
@@ -123,7 +130,8 @@ html2video input.html -o output.mov -v
 | `--transparent` | Transparent background | true |
 | `--no-transparent` | Opaque background | false |
 | `--bg-color` | Background color (when opaque) | white |
-| `--codec` | Video codec (mov: prores_ks, webm: vp9) | auto |
+| `--show-progress` | Show progress bar | true |
+| `--no-progress` | Hide progress bar | false |
 | `-v, --verbose` | Verbose logging | false |
 
 ## HTML Requirements
