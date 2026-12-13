@@ -507,6 +507,51 @@ await proc.wait()
 
 ---
 
+## Phase 9 (Future): Lottie Integration
+**Goal:** Native support for Lottie animations without manual HTML embedding.
+**Use Case:** Figma → Lottie JSON → HTML2Video → transparent MOV/WebM (single command).
+
+### Feature: `--lottie` flag
+```bash
+html2video animation.json -o out.mov --lottie --fps 30 --duration 5
+```
+
+### Implementation
+- **Input:** Accept `.json` (Lottie/Bodymovin) as input instead of `.html`
+- **Auto-wrapper:** Generate minimal HTML at runtime:
+  ```html
+  <script src="lottie.min.js"></script>
+  <div id="lottie"></div>
+  <script>
+    lottie.loadAnimation({
+      container: document.getElementById('lottie'),
+      renderer: 'svg',
+      loop: false,
+      autoplay: true,
+      animationData: {{EMBEDDED_JSON}}
+    });
+  </script>
+  ```
+- **Renderer:** Use existing `HTMLRenderer` — no new capture logic needed
+- **Dependencies:** Bundle `lottie-web` locally (no CDN dependency in headless)
+
+### Extended Features
+| Feature | CLI Flag | Description |
+|---------|----------|-------------|
+| Loop control | `--lottie-loop` / `--no-lottie-loop` | Override Lottie's `loop` property |
+| Speed | `--lottie-speed 1.5` | Playback rate multiplier |
+| Segments | `--lottie-segments 0,60` | Render only frames 0-60 |
+| Renderer | `--lottie-renderer svg\|canvas` | Choose `svg` (crisp) or `canvas` (perf) |
+
+### Risks
+| Risk | Mitigation |
+|------|------------|
+| Lottie features unsupported (expressions, masks) | Document supported subset; validate JSON upfront |
+| Large JSON → memory | Stream JSON parse if needed; typical Lottie < 500KB |
+| Font rendering in Lottie | Require fonts embedded in JSON or inline in wrapper |
+
+---
+
 ## Milestones
 
 | Milestone | Target | Criteria |
@@ -518,6 +563,7 @@ await proc.wait()
 | M5: Pipeline | Day 5 | End-to-end: `html2video examples/basic.html -o out.mov` works |
 | M6: Tests | Day 6 | `pytest` passes; coverage >80%; all error paths tested |
 | M7: Release | Day 7 | Examples render; README accurate; CI green on Ubuntu + Windows |
+| M8: Lottie Support | Post-M7 | `html2video anim.json -o out.mov --lottie` produces transparent video |
 
 ---
 
